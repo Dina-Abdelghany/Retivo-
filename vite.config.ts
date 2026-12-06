@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-export default defineConfig({
-  // GitHub Pages serves this repository from /Retivo-/.
-  base: process.env.GITHUB_ACTIONS ? "/Retivo-/" : "/",
-});
+export default defineConfig(({ command }) => ({
+  // GitHub Pages publishes this project at /Retivo-/; dev server stays at /.
+  base: command === "build" ? "/Retivo-/" : "/",
+}));
