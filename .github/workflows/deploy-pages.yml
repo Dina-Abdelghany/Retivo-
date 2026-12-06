@@ -17,15 +17,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.22.3
       - run: npm install
-      - run: npm run build
+      - name: Configure production API URL
+        run: node -e "require('node:fs').writeFileSync('src/environments/environment.prod.ts', 'export const environment = { apiBaseUrl: ' + JSON.stringify(process.env.API_BASE_URL || '') + ' };\\n')"
         env:
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-          GITHUB_ACTIONS: true
-      - name: Publish dist to the existing GitHub Pages branch
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+      - run: npm run build -- --base-href=/Retivo-/
+      - name: Publish Angular browser build to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./dist/retivio-web/browser
           publish_branch: gh-pages
