@@ -18,7 +18,7 @@ The development build defaults to `http://localhost:8080` for the API. Change `a
 
 ## Production
 
-GitHub Actions builds the production app with the GitHub Pages base path and publishes the browser bundle to the existing `gh-pages` branch. Set the repository Actions variable `VITE_API_BASE_URL` to the public HTTPS base URL of the deployed Spring Boot API; the workflow maps it into Angular's production environment. Until configured, the app reports that the API URL is missing.
+GitHub Actions builds the production app with the GitHub Pages base path and publishes the browser bundle to the existing `gh-pages` branch. Set the repository Actions variable `API_BASE_URL` to the public HTTPS base URL of the deployed Spring Boot API; the workflow maps it into Angular's production environment. Until configured, the app reports that the API URL is missing.
 
 The deployed API and recommendation service must both be reachable over HTTPS for the complete hosted experience. The current API demo repositories keep write operations in memory, so demo borrowing and ratings reset when the API restarts.
 

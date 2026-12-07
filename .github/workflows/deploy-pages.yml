@@ -20,9 +20,17 @@ jobs:
           node-version: 22.22.3
       - run: npm install
       - name: Configure production API URL
-        run: node -e "require('node:fs').writeFileSync('src/environments/environment.prod.ts', 'export const environment = { apiBaseUrl: ' + JSON.stringify(process.env.API_BASE_URL || '') + ' };\\n')"
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const apiBaseUrl = JSON.stringify(process.env.API_BASE_URL || '');
+          fs.writeFileSync(
+            'src/environments/environment.prod.ts',
+            `export const environment = { apiBaseUrl: ${apiBaseUrl} };\n`,
+          );
+          NODE
       - run: npm run build -- --base-href=/Retivo-/
       - name: Publish Angular browser build to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
