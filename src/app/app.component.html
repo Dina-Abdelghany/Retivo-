@@ -1,0 +1,101 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" (click)="selectDiscover()" aria-label="Retivio home">
+      <span class="brand-mark">R</span><span>retivio</span>
+    </a>
+    <nav>
+      <button class="nav-link" [class.active]="view === 'discover'" (click)="selectDiscover()">Discover</button>
+      <button class="nav-link" [class.active]="view === 'for-you'" (click)="view = 'for-you'">For you</button>
+    </nav>
+    <span class="guest-pill"><i></i> Guest demo</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A quieter kind of discovery</p>
+        <h1>Find the book<br>that <em>finds you.</em></h1>
+        <p class="hero-sub">A thoughtful library for curious minds. Search the catalogue or let the recommendation engine guide your next read.</p>
+        <form class="search" (ngSubmit)="selectDiscover()">
+          <span aria-hidden="true">⌕</span>
+          <input name="query" [(ngModel)]="query" placeholder="Search books, authors, ideas..." aria-label="Search catalogue">
+          <button type="submit">Search <b>↗</b></button>
+        </form>
+        <button class="recommend-cta" (click)="findForMe()" [disabled]="busy === 'recommend'">
+          {{ busy === 'recommend' ? 'Finding a good match…' : '✦ Recommend something for me' }}
+        </button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="book book-back"><span>THE ART OF<br>SLOW LIVING</span></div>
+        <div class="book book-front"><i>RETIVIO EDITIONS</i><strong>Ways of<br>Seeing</strong><small>JOHN BERGER</small></div>
+        <div class="art-caption">Your next chapter<br><b>starts here.</b></div>
+      </div>
+    </section>
+
+    <div class="content">
+      <div *ngIf="error || notice" class="message" [class.error]="!!error" [class.success]="!error" role="status">
+        <span>{{ error || notice }}</span>
+        <button (click)="error = ''; notice = ''" aria-label="Dismiss">×</button>
+      </div>
+
+      <section class="library-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">{{ pageEyebrow }}</p><h2>{{ pageTitle }}</h2></div>
+          <span class="book-count">{{ displayedCount }} titles</span>
+        </div>
+        <div *ngIf="view === 'discover'" class="categories" aria-label="Filter by category">
+          <button *ngFor="let category of categories" class="chip" [class.selected]="activeCategory === category" (click)="activeCategory = category">{{ category }}</button>
+        </div>
+
+        <div *ngIf="loading" class="empty"><span class="spinner"></span>Loading the catalogue…</div>
+        <div *ngIf="!loading && displayedBooks.length" class="book-grid">
+          <button *ngFor="let book of displayedBooks" class="book-card" (click)="selected = book" [attr.aria-label]="'View ' + book.title">
+            <span class="cover-wrap">
+              <img *ngIf="book.coverUrl && !brokenCovers.has(book.isbn)" class="cover" [src]="book.coverUrl" [alt]="'Cover of ' + book.title" loading="lazy" (error)="imageFailed(book.isbn)">
+              <span *ngIf="!book.coverUrl || brokenCovers.has(book.isbn)" class="cover cover-fallback"><span>RETIVIO</span><strong>{{ book.title || 'A good read' }}</strong><small>{{ book.author }}</small></span>
+              <span *ngIf="view === 'for-you'" class="match-badge">✦ {{ matchPercent(book) }}% match</span>
+            </span>
+            <span class="book-category">{{ book.category || 'From the collection' }}</span>
+            <strong>{{ book.title }}</strong>
+            <span class="book-author">{{ book.author }}</span>
+            <span class="book-meta"><span>★ {{ rating(book) }}</span><span>View details ↗</span></span>
+          </button>
+        </div>
+        <div *ngIf="!loading && !displayedBooks.length" class="empty">
+          {{ error ? 'The catalogue will appear when the API is connected.' : view === 'for-you' ? 'No matches yet. Try a topic in the search box, then ask for a recommendation.' : 'No books match this search. Try another title or category.' }}
+        </div>
+      </section>
+
+      <section class="note">
+        <span>✦</span>
+        <p><b>A note on this demo</b><br>Retivio is a portfolio experience. Borrowing and ratings use a shared demo profile; data resets when the API restarts. No account or personal information is required.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <a class="brand" href="#"><span class="brand-mark">R</span><span>retivio</span></a>
+    <span>Made for readers, one page at a time.</span><span>© Retivio</span>
+  </footer>
+
+  <div *ngIf="selected as book" class="modal-backdrop" (click)="selected = null">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="book-title" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="selected = null" aria-label="Close">×</button>
+      <img *ngIf="book.coverUrl && !brokenCovers.has(book.isbn)" class="cover" [src]="book.coverUrl" [alt]="'Cover of ' + book.title" (error)="imageFailed(book.isbn)">
+      <div *ngIf="!book.coverUrl || brokenCovers.has(book.isbn)" class="cover cover-fallback"><span>RETIVIO</span><strong>{{ book.title }}</strong><small>{{ book.author }}</small></div>
+      <div class="modal-copy">
+        <p class="eyebrow">{{ book.category || 'From the collection' }}</p>
+        <h2 id="book-title">{{ book.title }}</h2>
+        <p class="book-author">by {{ book.author }}</p>
+        <p class="description">{{ book.description || 'A new discovery from the Retivio library.' }}</p>
+        <p class="rating">★ {{ rating(book) }} average reader rating</p>
+        <div class="modal-actions">
+          <button class="primary" [disabled]="!!busy" (click)="borrow(book)">{{ busy === book.isbn ? 'Saving…' : 'Add to reading list' }}</button>
+          <button class="secondary" [disabled]="!!busy" (click)="review(book)">Rate 5 stars</button>
+        </div>
+        <small class="isbn">ISBN {{ book.isbn }}</small>
+      </div>
+    </section>
+  </div>
+</div>
